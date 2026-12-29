@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>Valencia & Alicante, Capodanno 2027</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font:15px/1.5 'DM Sans',sans-serif;background:#fafaf5;color:#2b2b22;overflow:hidden}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;line-height:1.25}
+a{color:#2d5a27}
+#head{position:fixed;top:0;left:0;right:0;background:#2d5a27;color:#fafaf5;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;z-index:20}
+#head h1{font-size:20px}
+#tabs,#days{position:fixed;left:0;right:0;display:flex;z-index:20;background:#f5f0e8}
+button{font:500 14px 'DM Sans',sans-serif;min-height:44px;border:0;background:none;color:#6b3d2e;flex:1;border-bottom:3px solid transparent}
+button.on{border-color:#c8973a;color:#2d5a27;font-weight:700}
+#days{background:#fafaf5;border-bottom:1px solid #e3dccd}
+#scroll-area{position:fixed;left:0;right:0;bottom:0;overflow-y:scroll;-webkit-overflow-scrolling:touch;padding:14px 14px 40px}
+.wrap{max-width:680px;margin:0 auto}
+.day{margin-bottom:34px}
+.day h2{font-size:22px;color:#2d5a27}
+.route{color:#6b3d2e;font-size:14px;margin:4px 0 10px}
+.narr{background:#2d5a27;color:#f5f0e8;padding:14px;border-radius:10px;font:italic 500 15px/1.6 'Playfair Display',Georgia,serif}
+h3{font-size:17px;margin:18px 0 6px}
+.tip{background:#e3efe6;padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+.r{border-bottom:1px solid #e3dccd;padding:10px 0}
+.r b{display:block}
+.r small{display:block;color:#66665a;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;margin-top:4px}
+.btns a{min-height:44px;line-height:42px;padding:0 12px;margin:4px 6px 0 0;border:1px solid #4a8a3f;border-radius:8px;text-decoration:none;font-size:13px}
+.bed{background:#e3efe6;border-left:4px solid #c8973a;padding:10px 12px;margin-top:16px;font-size:14px}
+#map{height:55vh;border-radius:10px;background:#f5f0e8}
+body{font-size:16px}
+a.t{display:block;min-height:44px;padding:10px 0;font-weight:700;font-size:17px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c8973a;text-decoration-thickness:2px}
+.r small.src{font-size:12px;color:#8a8a7a;margin:-6px 0 4px}
+.btns{gap:8px}.btns a{flex:1 1 140px;margin:0;text-align:center;line-height:44px;font-size:14px}
+a:focus-visible,button:focus-visible{outline:3px solid #c8973a}
+#head h1{font-size:19px}#head div{font-size:13px}
+#days button{padding:0 2px;font-size:13px}
+#scroll-area{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+#map{height:60vh}
+.leaflet-popup-content a{display:inline-block;padding:8px 0}
+.r p{margin:6px 0;line-height:1.6}.r p.cur{color:#6b3d2e}
+#sel{width:100%;min-height:44px;font-size:16px;border:1px solid #4a8a3f;border-radius:8px;background:#f5f0e8}#gmap{width:100%;height:55vh;border:0;margin-top:8px;border-radius:10px}
+.day{border-bottom:4px solid #c8973a;padding-bottom:24px}.narr{margin:8px 0 12px}
+.box{border:1px solid #e3dccd;border-left:6px solid;border-radius:10px;margin-top:10px;background:#fff}
+.box summary{min-height:52px;padding:13px 12px;font-weight:700;font-size:17px;cursor:pointer;list-style:none;background:#f5f0e8;border-radius:0 9px 9px 0}
+.box summary::-webkit-details-marker{display:none}
+.box summary::after{content:"+";float:right;font-size:22px;line-height:24px}.box[open] summary::after{content:"–"}
+.in{padding:4px 12px 12px}.in .r:last-child{border:0}
+.b1{border-left-color:#2d5a27}.b2{border-left-color:#6b3d2e}.b3{border-left-color:#c8973a}.b4{border-left-color:#4a8a3f}.b5{border-left-color:#5a2d4a}
+.steps{margin:8px 0 8px 22px}.steps li{padding:5px 0 5px 4px;font-weight:500}.steps li::marker{color:#c8973a;font-weight:700}
+</style>
+</head>
+<body>
+<div id="head"><h1>Valencia &amp; Alicante, Capodanno 2027</h1><div>30 dicembre – 4 gennaio</div></div>
+<div id="tabs"><button class="on">Itinerario</button><button>Contatti</button><button>Mappa</button></div>
+<div id="days"></div>
+<div id="scroll-area">
+<div class="wrap" id="p0"></div>
+<div class="wrap" id="p1" style="display:none"></div>
+<div class="wrap" id="p2" style="display:none"><div id="map"></div><h3>Mappa Google, un luogo alla volta</h3><select id="sel"><option value="">Scegliete un luogo</option></select><iframe id="gmap" title="Google Maps" style="display:none"></iframe><p class="tip">I segnaposto sono indicativi. Per navigare usate i pulsanti qui sotto, che cercano il luogo per nome.</p><div id="list"></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* Ristoranti: nome, telefono, link, note, città (opzionale) */
+var R={
+vani:['Casa Vani','','','Cucina casalinga, tapas abbondanti'],
+tanto:['Mientras Tanto','','','Restobar, tapas curate e vino'],
+rinc:['Rincón 33','','','Paella e piatti da condividere'],
+samorra:['Taberna La Samorra','+34 640 735 100','https://tabernalasamorra.com','Tapas valenciane, circa 34 €, 4,7. Prenotare. Gio 12:30–17, Dom 12–17'],
+sorolla:['Tasca Sorolla','+34 601 25 52 90','','Tapas alla piastra, 10–24 €, 4,3. Piccolissima'],
+tossal:['El Celler del Tossal','+34 963 91 59 13','','Carrer de Quart 6, menù 20–25 €, 13:30–16. Dati scarsi: chiamare prima'],
+central:['Central Bar (Mercato Centrale)','','','Panino di lonza e tapas veloci'],
+balcon:['Taberna del Balconcillo','+34 963 15 52 25','','Calle San Fernando 4, 4,2–4,3. Lun–Sab 8–17 e 19–24'],
+ricardo:['Bar Ricardo','+34 963 82 37 89','https://barricardo.com/reserva-tu-mesa','La Petxina, tapas, pesce, patatas bravas. Mar–Sab 8–24'],
+montana:['Casa Montaña','+34 963 67 23 14','https://emilianobodega.com/reservar','✅ PRENOTATO (Dom 3 pranzo). Cabanyal, bodega del 1836, circa 40 €. Cucina 12:30–16'],
+tonyina:['Tonyina Barra','','https://bartonyina.es','Cabanyal, tapas creative. Controllare apertura'],
+boca:['Bocadella Tapas','','','Piatti da condividere'],
+puerta:['Puerta del Mar','','','Risotti e tapas di pesce'],
+navarro:['Navarro','+34 963 52 96 23','https://restaurantenavarro.com','Calle Arzobispo Mayoral 5, paella, circa 30 €. Lun–Sab 13–16. Preordinare'],
+riua:['La Riuà','+34 963 91 45 71','https://lariua.com','Calle del Mar 27, paella a legna, circa 25–30 €. Sab 14–16 e 21–23'],
+gato:['La Bodeguilla del Gato','+34 963 91 82 35','','Carrer dels Catalans 10, tapas elaborate. Sab 20–1:30, 4,1'],
+ostras:['Ostras Pedrín','+34 963 767 054','https://ostraspedrin.es/valencia-bonaire','Bonaire 23, ostriche, conserve, vermut. Dom 11–16. Solo telefono'],
+masusa:['Masusa paella bar','+34 611 67 68 26','https://instagram.com/masusabar','Ruzafa. 13:30–15:15 e 18:30–22:15 (Lun, Gio–Dom)'],
+flor:['Arrosseria Flor de València','','','Risotti e riso'],
+tt:['Tapas Time (tt)','','','Tapas di pesce'],
+cantina:['La Cantina de Ruzafa','+34 653 94 40 26','https://lacantinaderuzafa.es','4,6, 15–20 €. Lun–Ven 9:30–15:30 (almuerzo fino alle 12)'],
+/* Alicante */
+elportal:['El Portal Taberna & Wines','+34 965 14 32 69','','Tapas d’autore, ambiente vivace e ottimi vini. Consigliato prenotare','Alicante'],
+noumanolin:['Nou Manolín','+34 965 20 03 68','','Storico bar di tapas e cucina alicantina, bancone leggendario','Alicante'],
+darsena:['Dársena','+34 965 20 73 99','','Sul porto di Alicante, specializzato in arroz a banda e piatti di mare','Alicante'],
+barmanolo:['Cervecería Sento Rambla','','','Tapas veloci, montaditos e atmosfera tipica vicino alla Rambla','Alicante']
+};
+/* Luoghi: nome, lat, lng, info, telefono, link, città (opzionale) */
+var P={
+hotel:['Hotel Olympia Universidades',39.4857,-0.3585,'C. del Doctor Vicent Zaragoza 13, Benimaclet. Reception 24h','+34 963 69 21 29','https://hotelolympiauniversidades.com'],
+real:['Jardines del Real',39.4789,-0.3688,'Giardini storici'],
+serranos:['Torres de Serranos',39.4793,-0.3761,'2 €. Il 31 chiudono nel pomeriggio, il 1° chiuse','','https://valencia.es'],
+catt:['Cattedrale e Miguelete',39.4754,-0.3753,'12 € + 2 €. Chiuse 1° e 6 gennaio','','https://catedraldevalencia.es'],
+lonja:['Lonja de la Seda',39.4744,-0.3785,'2 €. Mar–Sab 10–18, Dom–Lun 10–15. Chiusa il 1°','+34 962 08 41 53','https://valencia.es'],
+mercato:['Mercado Central',39.4736,-0.3790,'Il 31: 7:30–15. Chiuso il 1° e la domenica','+34 963 82 91 00','https://mercadocentralvalencia.es'],
+ayto:['Plaza del Ayuntamiento',39.4698,-0.3765,'Piazza di Capodanno'],
+colon:['Mercado de Colón',39.4692,-0.3686,'10–24','+34 963 37 11 01','https://mercadocolon.es'],
+malva:['Playa de la Malvarrosa',39.4780,-0.3240,'Tram dall’hotel'],
+veles:['Veles e Vents (Marina)',39.4620,-0.3220,'Tramonto sul porto'],
+ocea:['Oceanogràfic',39.4528,-0.3481,'✅ PRENOTATO Ven 1 ore 13:00 (aperto 12–18). Calcolate 3–4 ore','+34 961 97 46 86','https://visitvalencia.com/shop/entradas-turisticas/entradas-cac'],
+ceramica:['Museo della Ceramica',39.4725,-0.3747,'Mar–Sab 10–14 e 16–20, Dom 10–14. Gratis fino al 15/2/2027','','https://www.visitvalencia.com/que-hacer-valencia/cultura-valenciana/museos-en-valencia/museo-nacional-ceramica-artes-suntuarias-gonzalez-marti-palacio-marques-dos-aguas'],
+herrero:['Centro de Arte Hortensia Herrero',39.4741,-0.3736,'12 €. Mar–Sab 10–20, 1,5–2 ore. Calle del Mar 31','','https://cahh.es/visita'],
+bellas:['Museo de Bellas Artes',39.4793,-0.3710,'Gratis. Mar–Dom 10–20. Calle San Pío V, 9','+34 963 87 03 00','http://www.museobellasartesvalencia.gva.es'],
+ivam:['IVAM',39.4800,-0.3832,'10–19, gratis la domenica','','https://ivam.es'],
+quart:['Torres de Quart',39.4757,-0.3841,'2 €. Orario invernale da verificare','','https://valencia.es'],
+airport:['Aeroporto di Valencia',39.4893,-0.4816,'Metro linea 3 da Benimaclet','','https://www.aena.es'],
+/* Alicante */
+estacion:['Estación de Alicante',38.3446,-0.4950,'Arrivo treno da Valencia (circa 1h 45m / 2h)','','https://www.renfe.com','Alicante'],
+barbara:['Castello di Santa Bárbara',38.3490,-0.4781,'Ingresso gratuito. Ascensore dalla spiaggia o salita a piedi dal Barrio de Santa Cruz','','','Alicante'],
+santacruz:['Barrio de Santa Cruz',38.3475,-0.4820,'Vicoli bianchi, scale e gerani ai piedi del castello','','','Alicante'],
+explanada:['Explanada de España',38.3435,-0.4818,'Il celebre lungomare con mosaico a onde e palme','','','Alicante'],
+postiguet:['Playa del Postiguet',38.3455,-0.4775,'Spiaggia cittadina sotto la rocca del castello','','','Alicante'],
+concatt:['Concattedrale di San Nicolás',38.3453,-0.4828,'Stile herreriano, bella cupola e chiostro','','','Alicante'],
+mercalic:['Mercado Central di Alicante',38.3484,-0.4860,'Mercato storico modernista, ideale per un aperitivo al mattino','','','Alicante']
+};
+P.carmen=['Barrio del Carmen',39.4785,-0.3795,'Passeggiata libera'];
+P.turia=['Jardín del Turia',39.4700,-0.3620,'Parco di 9 km, sempre aperto'];
+P.cabanyal=['El Cabanyal',39.4690,-0.3290,'Quartiere marinaro'];
+P.ruzafa=['Ruzafa',39.4620,-0.3730,'Quartiere di caffè e botteghe'];
+/* storia, curiosità, da non perdere */
+var I={
+real:['Qui sorgeva il Palazzo Reale, demolito nel 1810 durante la guerra contro Napoleone. Oggi è il giardino che i valenciani chiamano Viveros.','Le collinette del parco sono nate dalle macerie del palazzo.','I viali di aranci e le fontane, per una mezz’ora tranquilla.'],
+serranos:['Porta monumentale delle mura cristiane, costruita tra il 1392 e il 1398. Fu per secoli carcere dei nobili.','Durante la guerra civile protesse le opere del Prado. Da qui ogni febbraio si aprono le Fallas.','La vista dall’alto sul Turia e sui tetti del centro.'],
+carmen:['Il quartiere cresciuto tra le mura islamiche e quelle cristiane: vicoli stretti, piazzette e palazzi antichi.','In Calle del Museo c’è una minuscola casa per gatti scavata in un muro.','Portal de la Valldigna, Plaza del Tossal e i murales.'],
+catt:['Iniziata nel 1262 sul luogo della moschea, mescola romanico, gotico e barocco. Il Miguelete è il campanile simbolo della città.','Il giovedì a mezzogiorno alla Porta degli Apostoli si riunisce il Tribunale delle Acque, antica corte dei contadini. Nel periodo natalizio di norma si ferma: non contateci il 31.','Il Santo Calice, che la tradizione identifica con il Graal, i due Goya, gli angeli affrescati sopra l’altare e i 207 gradini del Miguelete.'],
+lonja:['La Borsa della seta (1482–1533), capolavoro del gotico civile e patrimonio UNESCO: racconta la Valencia ricca del Quattrocento.','Fuori, i gargoyle hanno pose ironiche e talvolta licenziose. Dentro, un’iscrizione esorta i mercanti all’onestà.','Le colonne tortili della Sala delle contrattazioni e il cortile degli aranci.'],
+mercato:['Inaugurato nel 1928, è uno dei mercati coperti più grandi d’Europa, tra ferro, vetro e ceramiche.','Sulla cupola c’è una banderuola a forma di pappagallo, la “cotorra del mercat”.','La cupola centrale, i banchi di jamón e frutta, un’horchata.'],
+ayto:['Il salotto della città, con il Municipio e il palazzo delle Poste con la sua torre metallica.','Durante le Fallas qui esplode ogni giorno alle 14 la mascletà.','A mezzanotte i dodici chicchi d’uva, uno per rintocco. Porta bene anche l’intimo rosso.'],
+colon:['Mercato modernista del 1916, opera di Francisco Mora, oggi pieno di caffè.','È nato per servire il nuovo quartiere borghese dell’Eixample.','La facciata in mattoni e ceramica, un’horchata o un aperitivo.'],
+malva:['La spiaggia cittadina, con un lungo paseo tra ristoranti di riso.','La luce di questa costa è quella dei quadri di Joaquín Sorolla.','La camminata in riva al mare.'],
+cabanyal:['Antico villaggio di pescatori, comune autonomo fino al 1897, con strade parallele al mare.','Le facciate in piastrelle sono un modernismo popolare: ogni famiglia decorava la sua.','Calle de la Reina e le vie vicine, a naso in su.'],
+veles:['Il belvedere a terrazze di David Chipperfield, costruito per l’America’s Cup del 2007.','Il nome significa “Vele e venti” e viene da un verso del poeta Ausiàs March.','Il tramonto dalle terrazze, se aperte.'],
+ocea:['Uno dei più grandi acquari d’Europa, aperto nel 2003 nella Città delle Arti.','Il tetto a petali del ristorante richiama il lavoro dell’architetto Félix Candela.','Il tunnel degli squali, i beluga e la zona artica.'],
+turia:['Dopo l’alluvione del 1957 il fiume fu deviato. I cittadini ottennero un parco al posto di un’autostrada.','Vicino alla Città delle Arti un Gulliver gigante fa da parco giochi.','I ponti storici e il primo colpo d’occhio sugli edifici di Calatrava riflessi nell’acqua.'],
+ceramica:['Il Palazzo del Marqués de Dos Aguas, rimodellato nel Settecento e nell’Ottocento, custodisce la collezione González Martí.','Il portale in alabastro raffigura due fiumi, allusione alle “due acque” del nome.','Il portale, la Carrozza delle Ninfe e la cucina valenciana in piastrelle.'],
+herrero:['Aperto nel 2023 nel restaurato Palau Valeriola, unisce arte contemporanea e archeologia.','Nei sotterranei affiorano resti del circo romano.','Le installazioni pensate per il palazzo, tra cui opere di Plensa ed Eliasson.'],
+bellas:['Ospitato nell’ex collegio di San Pío V, è una delle principali pinacoteche di Spagna.','La cupola azzurra si riconosce da lontano.','L’autoritratto di Velázquez, le sale di Sorolla e i retabli gotici valenciani.'],
+ivam:['Aperto nel 1989, è stato il primo centro d’arte moderna di questo tipo in Spagna.','Nei sotterranei si vede un tratto delle mura medievali.','Le sculture in ferro di Julio González.'],
+quart:['Porta fortificata del Quattrocento, da cui si usciva verso la Castiglia.','I buchi nella pietra sono le cannonate delle truppe napoleoniche.','La facciata esterna: è lì che si leggono i colpi.'],
+ruzafa:['Nasce come giardino di delizie in epoca islamica, poi comune autonomo fino al 1877. Oggi è il quartiere creativo.','Il nome viene dall’arabo e indica un giardino.','Il mercato dalle facciate colorate, le librerie-caffè, i palazzi modernisti.'],
+/* Alicante */
+barbara:['Fortezza di origine islamica arroccata a 166 metri sul monte Benacantil: domina l’intera baia di Alicante.','La silhouette della roccia ricorda il profilo di un viso umano, chiamato “la cara del Moro”.','Il panorama a 360° sulla città, sul porto e sulla Costa Blanca.'],
+santacruz:['È il quartiere più antico e pittoresco di Alicante, aggrappato al pendio sotto il castello.','Le sue casette bianche sono decorate con vasi blu e fiori curati direttamente dai residenti.','Le scalinate fiorite e l’Ermita de Santa Cruz in cima al borgo.'],
+explanada:['Viale pedonale inaugurato nel Novecento parallelo al porto turistico, cuore del passeggio serale.','Il pavimento ondeggiante è composto da oltre 6,5 milioni di tasselli di marmo tricolore.','La passeggiata sotto le palme al tramonto.'],
+postiguet:['La spiaggia cittadina ai piedi del castello, storica meta dei bagnanti alicantini.','È collegata alla fortezza da un ascensore scavato nella roccia.','La luce dorata del pomeriggio sul lungomare.'],
+concatt:['Edificio seicentesco di sobrietà herreriana che conserva un chiostro gotico del Quattrocento.','Al suo interno si trova la cappella della Comunione, tra le più belle del barocco spagnolo.','La cupola azzurra alta 45 metri.'],
+mercalic:['Costruito all’inizio del Novecento sulle antiche mura cittadine in stile eclettico e modernista.','Conserva ancora i segni del bombardamento della guerra civile del 1938.','I banchi di pesce fresco, i torroni di Jijona e le olive.']
+};
+/* Giorni: etichetta, titolo, percorso, racconto, sezioni [titolo, consigli, ristoranti] */
+var D=[
+['Mer 30','Mercoledì 30: arrivo','Aeroporto → hotel → Carmen','Atterrate da Milano e da Catania e vi ritrovate a Benimaclet. Se avete ancora energie, il Carmen vi aspetta: vicoli medievali, murales e il primo calice insieme.',
+[['Cena',['Alternativa alla cena in centro: tramonto nel Jardín del Turia, se arrivate presto.'],['vani','tanto','rinc']]]],
+['Gio 31','Giovedì 31: centro storico e Capodanno','Jardines del Real → Torres de Serranos → Carmen → Cattedrale → Lonja → Mercato Centrale → Plaza del Ayuntamiento','L’ultimo giorno dell’anno comincia tra i giardini, attraversa la porta di Serranos e si perde nel Carmen. Poi le colonne tortili della Lonja e le cupole del Mercato. La sera, la piazza.',
+[['Mattina',['Le Torres de Serranos vanno viste per prime.','Al Mercato comprate l’uva per i dodici rintocchi.'],[]],
+['Pranzo',['Navarro oggi è chiuso.'],['samorra','sorolla','tossal','central']],
+['Pomeriggio',['Giro al Mercado de Colón, poi riposo in hotel.'],[]],
+['Cena frugale',['Senza prenotazione: bocadillos, pintxos, tapas al banco o asporto.'],['balcon','sorolla','ricardo']],
+['Mezzanotte in piazza',['⚠️ Perimetro chiuso alle 20:30, ingresso dalle 22, circa 30.000 posti: mettetevi in coda per tempo.','Vietati alcol, vetro e fuochi d’artificio. Musica dalle 22:30, festa fino all’1:30.','Rientro in metro (servizio notturno), Bolt o taxi.'],[]]]],
+['Ven 1','Venerdì 1: Città delle Arti e Oceanogràfic','Jardín del Turia → Oceanogràfic (ore 13:00) → Città delle Arti → Museo della Ceramica (solo esterno) / cena','Capodanno ha il ritmo del Turia e dell’architettura di Calatrava. Alle 13 avete la prenotazione all’Oceanogràfic, il cuore del pomeriggio tra tunnel di squali e beluga.',
+[['Mattina',['Musei comunali, Cattedrale e Mercato Centrale sono chiusi.','Passeggiata nel Jardín del Turia verso la Città delle Arti.'],[]],
+['Pranzo',['✅ Prenotazione Oceanogràfic ore 13:00. Mangiate qualcosa di leggero prima di entrare o all’interno dell’acquario.'],[]],
+['Pomeriggio',['Visita Oceanogràfic (13:00–16:30 circa, chiude alle 18) e foto agli esterni della Città delle Arti al tramonto.'],[]],
+['Cena',['⚠️ Verificate l’apertura festiva. Prenotate presto se andate a letto presto per il treno di domani!'],['boca','puerta','gato']]]],
+['Sab 2','Sabato 2: gita ad Alicante (giornata intera)','Treno Valencia → Alicante → Mercado Central → Castello di Santa Bárbara → Barrio de Santa Cruz → Concattedrale → Explanada & Postiguet → rientro','Giornata intera sulla Costa Blanca! Si parte la mattina presto da Valencia (treno Euromed/Intercity, circa 1h 45m–2h). Vi aspettano la fortezza di Santa Bárbara, i vicoli bianchi di Santa Cruz, il riso di mare e il lungomare di palme.',
+[['Mattina',['Treno da Estación del Norte o Joaquín Sorolla (controllate gli orari Renfe).','Prima tappa: Mercado Central di Alicante per una colazione o aperitivo, poi salita al Castello di Santa Bárbara (gratis).'],[]],
+['Pranzo',['Specialità locale: Arroz a banda o tapas d’autore al bancone.'],['elportal','noumanolin','darsena','barmanolo']],
+['Pomeriggio',['Discesa a piedi attraverso il pittoresco Barrio de Santa Cruz, visita alla Concattedrale di San Nicolás, passeggiata sull’Explanada de España e sulla Playa del Postiguet.'],[]],
+['Cena',['Rientro a Valencia in treno in serata. Cena veloce al rientro o tapas a Alicante prima di partire.'],['balcon','ricardo','masusa']]]],
+['Dom 3','Domenica 3: arte a Valencia, mare e Casa Montaña','Bellas Artes → Museo della Ceramica → pranzo da Casa Montaña → Cabanyal → Malvarrosa & Veles e Vents','Giornata compatta ma bellissima per recuperare i capolavori di Valencia prima della prenotazione clou a pranzo da Casa Montaña. Pomeriggio lento tra il modernismo popolare del Cabanyal e il mare.',
+[['Mattina',['Scegliete tra Bellas Artes (gratis, 10–20) e Museo della Ceramica (gratis fino a feb 2027, 10–14) oppure fate entrambi con un passo svelto (9:45–12:15).','Poi tram/taxi verso il Cabanyal per pranzo.'],[]],
+['Pranzo',['✅ PRENOTATO da Casa Montaña (cucina 12:30–16).'],['montana']],
+['Pomeriggio',['Passeggiata tra le facciate in piastrelle di El Cabanyal, spiaggia della Malvarrosa e tramonto sul porto a Veles e Vents (Marina).'],[]],
+['Cena',['La Riuà la domenica è chiusa.'],['masusa','flor','tt']]]],
+['Lun 4','Lunedì 4: Ruzafa e rientro','Ruzafa → Mercado de Colón → Mercato Centrale → aeroporto','Ultima mattina tra i caffè e le librerie di Ruzafa, una sosta sotto il ferro liberty di Colón e un saluto al Mercato. Poi si torna a casa.',
+[['Colazione o pranzo',['Musei quasi tutti chiusi: non pianificateli.'],['cantina','central','masusa']],
+['Partenza',['⚠️ In aeroporto entro il primissimo pomeriggio: lasciate il centro verso le 12:30, ritirate i bagagli e partite dall’hotel alle 13.','Metro linea 3 da Benimaclet, oppure taxi o Bolt. Masusa apre alle 13:30: troppo tardi se avete il volo presto.'],[]]]]
+];
+var spots=[['hotel','carmen'],['real','serranos','carmen','catt','lonja','mercato','ayto','colon'],['turia','ocea'],['estacion','mercalic','barbara','santacruz','concatt','explanada','postiguet'],['bellas','ceramica','cabanyal','malva','veles'],['ruzafa','colon','mercato','airport']];
+function $(i){return document.getElementById(i)}
+function gm(n,city){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(n.replace(/ \(.*\)/,'')+' '+(city||'Valencia'))}
+function link(u,t,c){return '<a class="'+c+'" href="'+u+'" target="_blank" rel="noopener">'+t+'</a>'}
+function card(n,info,tel,url,city){return '<div class="r">'+link(url||gm(n,city),n+' ↗','t')+'<small class="src">'+(url?'Il titolo apre il sito':'Il titolo apre la scheda Google Maps')+'</small><small>'+info+'</small><div class="btns">'+link(gm(n,city),'📍 Google Maps','')+(tel?'<a href="tel:'+tel.replace(/ /g,'')+'">📞 '+tel+'</a>':'')+'</div></div>'}
+function rest(k){var r=R[k];return card(r[0],r[3],r[1],r[2],r[4])}
+function place(k){var p=P[k];return card(p[0],p[3],p[4],p[5],p[6])}
+var h='';
+var taste=['esgarraet (peperoni e baccalà) e un bicchiere di vino locale.','l’horchata con i fartons e, prima di cena, un’agua de Valencia (succo d’arancia, cava e liquori).','tapas veloci e un bicchiere di mistela o vino dolce.','arroz a banda alicantino e il torrone artigianale di Jijona.','acciughe del Cantabrico, patatas bravas e vermut della casa da Casa Montaña.','l’almuerzo valenciano: un panino abbondante, olive e arachidi.'];
+function box(cls,title,body,open){return '<details class="box '+cls+'"'+(open?' open':'')+'><summary>'+title+'</summary><div class="in">'+body+'</div></details>'}
+function name(k){var p=P[k];return '<a class="t" href="'+(p[5]||gm(p[0],p[6]))+'" target="_blank" rel="noopener">'+p[0]+' ↗</a>'}
+D.forEach(function(d,i){
+var plan='<ol class="steps">',hist='',top='',lunch='',dinner='',lt='Pranzo',dt='Cena',ln=0,dn=0;
+d[2].split(' → ').forEach(function(x){plan+='<li>'+x+'</li>'});plan+='</ol>';
+d[4].forEach(function(s){
+var tips='',list='';s[1].forEach(function(t){tips+='<p class="tip">'+t+'</p>'});s[2].forEach(function(k){list+=rest(k)});
+if(/^(Pranzo|Colazione)/.test(s[0])){lt=s[0];lunch=tips+list;ln=s[2].length}
+else if(/^Cena/.test(s[0])){dt=s[0];dinner=tips+list;dn=s[2].length}
+else plan+='<h3>'+s[0]+'</h3>'+tips});
+spots[i].forEach(function(k){var x=I[k];if(!x)return;var again=i===5&&(k==='colon'||k==='mercato');
+if(!again)hist+='<div class="r">'+name(k)+'<p>'+x[0]+'</p><p class="cur"><b>Curiosità:</b> '+x[1]+'</p></div>';
+top+='<div class="r">'+name(k)+'<p>'+x[2]+'</p><small>'+P[k][3]+'</small><div class="btns">'+link(gm(P[k][0],P[k][6]),'📍 Google Maps','')+'</div></div>'});
+if(taste[i]){var t='<p class="tip"><b>Da assaggiare:</b> '+taste[i]+'</p>';if(ln)lunch=t+lunch;else dinner=t+dinner}
+h+='<section class="day" id="d'+i+'"><h2>'+d[1]+'</h2><p class="narr">'+d[3]+'</p>';
+h+=box('b1','🧭 Itinerario',plan,true);
+h+=box('b2','📖 Storia e curiosità',hist);
+h+=box('b3','⭐ Da non perdere',top);
+if(lunch)h+=box('b4','🥘 '+lt+(ln?' ('+ln+(ln===1?' prenotato':' alternative')+')':''),lunch);
+if(dinner)h+=box('b5','🍷 '+dt+(dn?' ('+dn+' alternative)':''),dinner);
+h+='<div class="bed">🏨 Hotel Olympia Universidades, '+(i===5?'check-out oggi':(i===0?'check-in oggi':'notte '+(i+1)+' di 5'))+'</div></section>';
+var btn=document.createElement('button');btn.innerHTML=d[0];btn.onclick=function(){go(i)};$('days').appendChild(btn)});
+$('p0').innerHTML=h;
+var c='<h3>Alloggio (30 dic – 4 gen)</h3>'+place('hotel')+'<h3>Attrazioni (Valencia &amp; Alicante)</h3>';
+Object.keys(P).forEach(function(k){if(k!=='hotel'&&k!=='airport')c+=place(k)});
+c+='<h3>Ristoranti (Valencia &amp; Alicante)</h3>';Object.keys(R).forEach(function(k){c+=rest(k)});
+c+='<h3>Logistica</h3>'+place('airport')+'<div class="r"><b>Trasporti e emergenze</b><small>Taxi Valencia: scatto 2–4 € più circa 1,10–1,36 €/km di giorno feriale. Treni Valencia–Alicante: Renfe (Euromed / Intercity).</small><div class="btns"><a href="https://www.metrovalencia.es">Metrovalencia</a><a href="https://www.renfe.com">Renfe</a><a href="https://bolt.eu">Bolt</a><a href="tel:112">Emergenze 112</a></div></div>';
+$('p1').innerHTML=c;
+var l='';Object.keys(P).forEach(function(k){l+=place(k)});$('list').innerHTML=l;
+Object.keys(P).forEach(function(k){var o=document.createElement('option');o.value=k;o.innerHTML=P[k][0]+(P[k][6]?' ('+P[k][6]+')':'');$('sel').appendChild(o)});
+$('sel').onchange=function(){var k=this.value,g=$('gmap');if(!k){g.style.display='none';return}var city=P[k][6]||'Valencia';g.src='https://maps.google.com/maps?q='+encodeURIComponent(P[k][0].replace(/ \(.*\)/,'')+' '+city)+'&z=15&output=embed';g.style.display='block'};
+var tabs=$('tabs').getElementsByTagName('button'),sa=$('scroll-area'),map=null,cur=0;
+function layout(){var y=$('head').offsetHeight;$('tabs').style.top=y+'px';y+=$('tabs').offsetHeight;$('days').style.display=cur?'none':'flex';$('days').style.top=y+'px';if(!cur)y+=$('days').offsetHeight;sa.style.top=y+'px'}
+function mark(j){var b=$('days').children;for(var i=0;i<b.length;i++)b[i].className=i===j?'on':''}
+function go(i){mark(i);sa.scrollTop+=$('d'+i).getBoundingClientRect().top-sa.getBoundingClientRect().top-10}
+function show(n){cur=n;for(var i=0;i<3;i++){tabs[i].className=i===n?'on':'';$('p'+i).style.display=i===n?'block':'none'}layout();sa.scrollTop=0;if(n===2)draw()}
+function draw(){
+if(!window.L){$('map').innerHTML='<p class="tip">Mappa non disponibile offline. L’elenco sotto resta utilizzabile.</p>';return}
+if(map){map.invalidateSize();return}
+map=L.map('map').setView([38.9, -0.4],8);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri',maxZoom:19}).addTo(map);
+Object.keys(P).forEach(function(k){var p=P[k];L.circleMarker([p[1],p[2]],{radius:8,color:'#fff',weight:2,fillOpacity:1,fillColor:k==='hotel'?'#c8973a':(p[6]==='Alicante'?'#6b3d2e':'#2d5a27')}).addTo(map).bindPopup('<b>'+p[0]+'</b><br>'+link(p[5]||gm(p[0],p[6]),p[5]?'Sito':'Scheda','')+' | '+link(gm(p[0],p[6]),'Google Maps',''))})}
+[0,1,2].forEach(function(i){tabs[i].onclick=function(){show(i)}});
+sa.onscroll=function(){if(cur)return;var t=sa.getBoundingClientRect().top+60,j=0;for(var i=0;i<D.length;i++)if($("d"+i).getBoundingClientRect().top<=t)j=i;mark(j)};window.onresize=layout;window.onload=layout;mark(0);layout();
+</script>
+</body>
+</html>
